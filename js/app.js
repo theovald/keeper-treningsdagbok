@@ -23,10 +23,30 @@
         ["Verktøy for både kort og lang sikt", "Mål på kort og lang sikt, uke og periode"],
         ["Målsetting", "Mål-fanen"],
         ["Belastning, intensitet, varighet og innhold", "Alle fire føres per økt"],
+        ["En god kommunikasjonskanal mellom utøver og trener", "Kommentarer per økt i Historikk, bytt mellom Keeper og Trener øverst"],
+        ["At den rydder mine rotete tanker og notater", "«Rydd notatene» under Ny økt"],
+        ["Detaljert og oversiktlig, med oppslag og statistikk", "Historikk med søk, filter og tall per tema"],
+        ["Strukturert historikk som bidrar til utvikling", "Historikk-fanen, alle økter med mål, video og kommentarer"],
+        ["Gap-analyse ut fra definerte mål", "Mål-fanen viser plan mot gjennomført i perioden"],
+        ["Hente data fra sensorer", "«Hent fra klokken» fyller inn puls (simulert i demoen)"],
+        ["Dekker fullt innhold for perioden", "Periodisering og ukeplan med økt 1 og 2"],
+        ["Tydelig oversikt for både trener og utøver", "Samme visning for begge, rollebytte øverst"],
+        ["Helhetsbildet av keeperens belastning", "Uke-fanen og Belastning-fanen"],
+        ["Daglig RPE", "Opplevd belastning per økt, sum per dag og uke"],
+        ["Video av kampsituasjoner til analyse", "Videolenke per økt og kamp"],
+        ["Treneren legger inn data og følger progresjonen over tid", "Belastning over uker og fremdrift per mål"],
+    ];
+
+    const TIDY_TOPICS = [
+        ["Belastning og kropp", ["sliten", "vond", "støl", "tung", "belastning", "søvn", "sov", "skade", "kropp", "bein", "rygg", "styrke"]],
+        ["Teknikk", ["fotarbeid", "innlegg", "1 mot 1", "en mot en", "skudd", "utspark", "fall", "plassering", "grep", "føttene", "reaksjon"]],
+        ["Mentalt", ["nervøs", "trygg", "selvtillit", "fokus", "glad", "frustrert", "motivert", "stress", "gikk bra", "gikk dårlig"]],
+        ["Plan og mål", ["kamp", "mål", "plan", "neste", "uke", "må", "skal", "trener"]],
     ];
 
     let state = load();
     let weekMonday = M.mondayOf(TODAY);
+    let role = "Keeper";
 
     function load() {
         try {
@@ -134,7 +154,10 @@
                 return el("div", { class: `slot ${rpeClass(s.rpe)}`, title: s.content || "" },
                     el("div", { class: "slot-top" },
                         el("span", { class: "tag" }, s.type),
-                        el("span", { class: "face" }, FACES[s.feel - 1] || "")),
+                        el("span", { class: "face" },
+                            s.video ? "🎬 " : "",
+                            s.comments && s.comments.length ? `💬${s.comments.length} ` : "",
+                            FACES[s.feel - 1] || "")),
                     el("strong", {}, s.theme),
                     el("span", { class: "slot-meta" }, `${s.minutes} min · RPE ${s.rpe}`));
             });
@@ -221,7 +244,13 @@
             mental: Number(data.mental),
             goal: data.goal,
             note: data.note.trim(),
+            video: data.video.trim(),
+            avgHr: data.avgHr ? Number(data.avgHr) : null,
+            maxHr: data.maxHr ? Number(data.maxHr) : null,
+            comments: [],
         };
+        const existing = state.sessions.find((s) => s.id === session.id);
+        if (existing && existing.comments) session.comments = existing.comments;
         state.sessions = state.sessions.filter((s) => s.id !== session.id);
         state.sessions.push(session);
         dayInfo(session.date).rest = false;
@@ -232,6 +261,9 @@
         f.theme.value = "";
         f.content.value = "";
         f.note.value = "";
+        f.video.value = "";
+        f.avgHr.value = "";
+        f.maxHr.value = "";
         loadDay();
         setTimeout(() => { msg.textContent = ""; }, 4000);
     }
@@ -313,6 +345,11 @@
             list.append(el("h2", {}, horizon === "kort" ? "Kort sikt" : "Lang sikt"));
             state.goals.filter((g) => g.horizon === horizon).forEach((g) => {
                 const linked = state.sessions.filter((s) => s.goal === g.id);
+                const period = M.periodFor(state, M.mondayOf(TODAY));
+                const periodStart = period ? M.isoDate(M.addDays(M.mondayOf(TODAY), -7 * (period.week - 1))) : "";
+                const done = linked.filter((s) => s.date >= periodStart).length;
+                const planned = g.plannedSessions || 0;
+                const gap = planned - done;
                 const recent = linked.slice(-6).map((s) => FACES[s.feel - 1]).join(" ");
                 const range = el("input", { type: "range", min: "0", max: "100", step: "5", value: String(g.progress) });
                 const pct = el("span", { class: "pct" }, `${g.progress} %`);
@@ -329,6 +366,10 @@
                     el("div", { class: "goal-meta" },
                         el("span", {}, `${linked.length} økter jobbet med målet`),
                         recent ? el("span", {}, `Siste økter: ${recent}`) : null),
+                    planned ? el("div", { class: "gap " + (gap > 0 ? "gap-open" : "gap-closed") },
+                        el("strong", {}, "Gap-analyse denne perioden: "),
+                        `plan ${planned} økter, gjennomført ${done}. `,
+                        gap > 0 ? `Mangler ${gap}.` : "Planen er nådd.") : null,
                     el("label", { class: "small" }, "Juster fremdrift", range)));
             });
         });
@@ -342,11 +383,95 @@
             name: f.name.value.trim(),
             horizon: f.horizon.value,
             progress: 0,
+            plannedSessions: 6,
         });
         save();
         f.reset();
         fillGoalSelect();
         renderGoals();
+    }
+
+    // ---------- History ----------
+    function renderHistory() {
+        const q = document.getElementById("search").value.trim().toLowerCase();
+        const type = document.getElementById("type-filter").value;
+        const goalName = (id) => (state.goals.find((g) => g.id === id) || {}).name || "";
+        const list = state.sessions
+            .filter((s) => !type || s.type === type)
+            .filter((s) => !q || [s.theme, s.content, s.note, goalName(s.goal),
+                ...(s.comments || []).map((c) => c.text)].join(" ").toLowerCase().includes(q))
+            .sort((a, b) => (b.date + b.slot).localeCompare(a.date + a.slot));
+
+        const byTheme = {};
+        list.forEach((s) => {
+            const t = (byTheme[s.theme] = byTheme[s.theme] || { n: 0, min: 0, rpe: [], feel: [] });
+            t.n += 1; t.min += Number(s.minutes); t.rpe.push(Number(s.rpe)); t.feel.push(Number(s.feel));
+        });
+        const rows = Object.entries(byTheme).sort((a, b) => b[1].n - a[1].n);
+        document.getElementById("theme-stats").replaceChildren(
+            el("tr", {}, ...["Tema", "Økter", "Minutter", "Snitt RPE", "Snitt følelse"].map((h) => el("th", {}, h))),
+            ...rows.map(([name, t]) => el("tr", {},
+                el("td", {}, name), el("td", {}, t.n), el("td", {}, t.min),
+                el("td", {}, avg(t.rpe).toFixed(1)), el("td", {}, FACES[Math.round(avg(t.feel)) - 1]))));
+
+        document.getElementById("history-list").replaceChildren(...list.slice(0, 40).map((s) => {
+            const comments = el("div", { class: "comments" },
+                ...(s.comments || []).map((c) => el("div", { class: `comment ${c.from === "Trener" ? "from-coach" : ""}` },
+                    el("strong", {}, `${c.from}: `), c.text)));
+            const input = el("input", { placeholder: `Skriv som ${role.toLowerCase()}` });
+            const send = () => {
+                if (!input.value.trim()) return;
+                s.comments = s.comments || [];
+                s.comments.push({ from: role, text: input.value.trim() });
+                save();
+                renderHistory();
+            };
+            input.addEventListener("keydown", (e) => { if (e.key === "Enter") send(); });
+            return el("div", { class: "card entry" },
+                el("div", { class: "entry-head" },
+                    el("strong", {}, `${fmtDate(M.parseDate(s.date))}, økt ${s.slot}: ${s.theme}`),
+                    el("span", { class: "tag" }, s.type),
+                    el("span", { class: "muted" }, `${s.minutes} min · ${s.intensity} · RPE ${s.rpe} · belastning ${M.sessionLoad(s)}`),
+                    el("span", {}, FACES[s.feel - 1])),
+                el("div", { class: "muted" },
+                    s.content,
+                    s.goal ? ` · Mål: ${goalName(s.goal)}` : "",
+                    s.avgHr ? ` · Puls ${s.avgHr}/${s.maxHr}` : "",
+                    ` · Fysisk ${s.physical}/5, mental ${s.mental}/5`),
+                s.note ? el("div", {}, s.note) : null,
+                s.video ? el("a", { href: s.video, target: "_blank", rel: "noopener" }, "🎬 Se video") : null,
+                comments,
+                el("div", { class: "comment-input" }, input,
+                    el("button", { class: "ghost", type: "button", onclick: send }, "Send")));
+        }));
+    }
+
+    // ---------- Tidy notes ----------
+    function tidyNotes() {
+        const text = document.getElementById("dump").value;
+        const sentences = text.split(/[.!?\n]+/).map((x) => x.trim()).filter(Boolean);
+        const groups = {};
+        sentences.forEach((sentence) => {
+            const lower = sentence.toLowerCase();
+            const hit = TIDY_TOPICS.find(([, words]) => words.some((w) => lower.includes(w)));
+            const topic = hit ? hit[0] : "Annet";
+            (groups[topic] = groups[topic] || []).push(sentence.charAt(0).toUpperCase() + sentence.slice(1));
+        });
+        const order = [...TIDY_TOPICS.map(([t]) => t), "Annet"];
+        document.getElementById("tidy-out").replaceChildren(...order.filter((t) => groups[t]).map((t) =>
+            el("div", { class: "tidy-group" }, el("strong", {}, t),
+                el("ul", {}, ...groups[t].map((x) => el("li", {}, x))))));
+    }
+
+    function fetchSensor() {
+        const f = document.getElementById("log-form");
+        const rpe = Number(f.rpe.value);
+        const avgHr = 120 + rpe * 5 + Math.round(Math.random() * 6);
+        f.avgHr.value = avgHr;
+        f.maxHr.value = avgHr + 25 + Math.round(Math.random() * 8);
+        const msg = document.getElementById("log-msg");
+        msg.textContent = "Puls hentet fra klokken (simulert i demoen).";
+        setTimeout(() => { msg.textContent = ""; }, 4000);
     }
 
     // ---------- Wishes ----------
@@ -366,6 +491,7 @@
         if (name === "load") renderLoad();
         if (name === "goals") renderGoals();
         if (name === "wishes") renderWishes();
+        if (name === "history") renderHistory();
         window.scrollTo(0, 0);
     }
 
@@ -395,6 +521,17 @@
         });
 
         document.getElementById("goal-form").addEventListener("submit", onGoalSubmit);
+        document.getElementById("search").addEventListener("input", renderHistory);
+        document.getElementById("type-filter").addEventListener("change", renderHistory);
+        document.getElementById("tidy").addEventListener("click", tidyNotes);
+        document.getElementById("fetch-sensor").addEventListener("click", fetchSensor);
+        document.querySelectorAll(".role button").forEach((b) => {
+            b.addEventListener("click", () => {
+                role = b.dataset.role;
+                document.querySelectorAll(".role button").forEach((x) => x.classList.toggle("active", x === b));
+                if (!document.getElementById("view-history").hidden) renderHistory();
+            });
+        });
         document.getElementById("prev-week").addEventListener("click", () => {
             weekMonday = M.addDays(weekMonday, -7);
             renderWeek();

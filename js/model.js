@@ -96,10 +96,10 @@
         const firstMonday = addDays(thisMonday, -7 * 7);
 
         const goals = [
-            { id: "g1", name: "Raskere ned i 1 mot 1", horizon: "kort", progress: 55 },
-            { id: "g2", name: "Tryggere på innlegg i trafikk", horizon: "kort", progress: 35 },
-            { id: "g3", name: "Spille med begge bein under press", horizon: "lang", progress: 40 },
-            { id: "g4", name: "Ta steget til A-laget", horizon: "lang", progress: 20 },
+            { id: "g1", name: "Raskere ned i 1 mot 1", horizon: "kort", progress: 55, plannedSessions: 6 },
+            { id: "g2", name: "Tryggere på innlegg i trafikk", horizon: "kort", progress: 35, plannedSessions: 6 },
+            { id: "g3", name: "Spille med begge bein under press", horizon: "lang", progress: 40, plannedSessions: 4 },
+            { id: "g4", name: "Ta steget til A-laget", horizon: "lang", progress: 20, plannedSessions: 0 },
         ];
 
         const sessions = [];
@@ -145,6 +145,15 @@
                         mental: Math.min(5, Math.max(1, Math.round(3.5 + rand() * 2 - 1))),
                         goal,
                         note: "",
+                        video: type === "Kamp" ? "https://www.youtube.com/results?search_query=goalkeeper+highlights" : "",
+                        avgHr: 120 + rpe * 5,
+                        maxHr: 150 + rpe * 5,
+                        comments: type === "Kamp"
+                            ? [
+                                { from: "Trener", text: "Bra posisjonering på innlegg. Se på klippet fra 2. omgang før tirsdag." },
+                                { from: "Keeper", text: "Skal se. Følte meg sen ned på det andre målet." },
+                            ]
+                            : rand() > 0.85 ? [{ from: "Trener", text: "God innsats, husk restitusjon i kveld." }] : [],
                     });
                 });
             }

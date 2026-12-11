@@ -17,8 +17,13 @@
         <button data-view="log">Ny økt</button>
         <button data-view="load">Belastning</button>
         <button data-view="goals">Mål</button>
+        <button data-view="history">Historikk</button>
         <button data-view="wishes">Ønskene</button>
     </nav>
+    <div class="role" role="group" aria-label="Hvem bruker dagboken">
+        <button data-role="Keeper" class="active">Keeper</button>
+        <button data-role="Trener">Trener</button>
+    </div>
 </header>
 
 <main>
@@ -67,7 +72,7 @@
                         <option>Lav</option><option selected>Middels</option><option>Høy</option>
                     </select>
                 </label>
-                <label>Opplevd belastning <output id="rpe-out">6</output>/10
+                <label class="rpe">Opplevd belastning <output id="rpe-out">6</output>/10
                     <input type="range" name="rpe" min="1" max="10" value="6">
                 </label>
             </div>
@@ -79,12 +84,32 @@
             <label>Utviklingsmål økten jobbet med
                 <select name="goal" id="goal-select"></select>
             </label>
+            <div class="row">
+                <label class="grow">Video av situasjoner (Hudl, Veo, YouTube)
+                    <input name="video" type="url" placeholder="https://...">
+                </label>
+                <label>Snittpuls <input type="number" name="avgHr" min="40" max="220" placeholder="–"></label>
+                <label>Makspuls <input type="number" name="maxHr" min="40" max="230" placeholder="–"></label>
+                <button type="button" id="fetch-sensor" class="ghost">Hent fra klokken</button>
+            </div>
             <label>Notat <input name="note" placeholder="Valgfritt"></label>
             <div class="actions">
                 <button type="submit" class="primary">Lagre økt</button>
                 <span id="log-msg" class="msg"></span>
             </div>
         </form>
+
+        <h2>Rydd notatene</h2>
+        <div class="card form">
+            <label>Skriv eller lim inn rotete notater
+                <textarea id="dump" rows="4" placeholder="F.eks. sliten i beina etter styrke. må jobbe mer med fotarbeid på innlegg. kamp lørdag. nervøs før kampen. 1 mot 1 gikk bra"></textarea>
+            </label>
+            <div class="actions">
+                <button type="button" id="tidy" class="primary">Rydd</button>
+                <span class="muted">Sorterer setningene i tema. Regelbasert i demoen.</span>
+            </div>
+            <div id="tidy-out" class="tidy"></div>
+        </div>
 
         <h2>Dagen</h2>
         <div class="card form" id="day-card">
@@ -119,6 +144,20 @@
             </div>
             <div class="actions"><button type="submit" class="primary">Legg til mål</button></div>
         </form>
+    </section>
+
+    <section id="view-history" class="view" hidden>
+        <h1>Historikk og statistikk</h1>
+        <div class="row filters">
+            <label class="grow">Søk <input id="search" placeholder="Tema, innhold, notat eller kommentar"></label>
+            <label>Type
+                <select id="type-filter"><option value="">Alle</option><option>Felt</option><option>Styrke</option><option>Kamp</option></select>
+            </label>
+        </div>
+        <h2>Per tema</h2>
+        <div class="card"><table id="theme-stats" class="table"></table></div>
+        <h2>Økter</h2>
+        <div id="history-list" class="history"></div>
     </section>
 
     <section id="view-wishes" class="view" hidden>

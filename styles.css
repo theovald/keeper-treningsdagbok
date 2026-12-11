@@ -115,7 +115,7 @@ button.small { font-size: 0.85rem; }
 .grow { flex: 3 1 300px; }
 .seg { border: 0; padding: 0; display: flex; gap: 6px; flex-wrap: wrap; }
 .seg legend { font-weight: 600; margin-bottom: 4px; }
-.seg label, .chip {
+.form .seg label, .form .chip {
     flex-direction: row; align-items: center; gap: 6px; font-weight: 400;
     border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; cursor: pointer;
 }
@@ -175,3 +175,36 @@ button.small { font-size: 0.85rem; }
     .day { min-height: 0; }
     .periods { flex-direction: column; }
 }
+
+/* Role switch */
+.role { display: flex; gap: 2px; margin-left: auto; background: rgba(255, 255, 255, 0.12); border-radius: 999px; padding: 3px; }
+.role button { border: 0; background: none; color: #fff; padding: 5px 14px; border-radius: 999px; cursor: pointer; }
+.role button.active { background: #fff; color: var(--brand); font-weight: 700; }
+
+/* Tidy */
+.tidy { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.tidy-group { background: var(--bg); border-radius: 8px; padding: 10px 12px; }
+.tidy-group ul { margin: 6px 0 0; padding-left: 18px; }
+
+/* Gap */
+.gap { border-radius: 8px; padding: 8px 12px; font-size: 0.95rem; }
+.gap-open { background: #fdf3d9; }
+.gap-closed { background: #e3f3ea; }
+
+/* History */
+.filters { margin-bottom: 4px; }
+.filters label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; }
+.filters input, .filters select { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; }
+.table { width: 100%; border-collapse: collapse; }
+.table th, .table td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); }
+.table th { color: var(--muted); font-weight: 600; }
+.history { display: flex; flex-direction: column; gap: 10px; }
+.entry { display: flex; flex-direction: column; gap: 6px; }
+.entry-head { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+.comments { display: flex; flex-direction: column; gap: 4px; }
+.comment { background: var(--bg); border-radius: 8px; padding: 6px 10px; align-self: flex-start; max-width: 80%; }
+.comment.from-coach { background: #e3f3ea; }
+.comment-input { display: flex; gap: 8px; }
+.comment-input input { flex: 1; font: inherit; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; }
+.form label.rpe { display: block; }
+.form label.rpe input { display: block; width: 100%; margin-top: 10px; }
