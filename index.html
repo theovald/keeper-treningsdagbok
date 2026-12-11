@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Treningsdagbok for keepere</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+    <div class="brand">
+        <strong>Treningsdagbok</strong>
+        <span id="keeper-name" class="muted-light"></span>
+    </div>
+    <nav id="tabs">
+        <button data-view="week" class="active">Uke</button>
+        <button data-view="log">Ny økt</button>
+        <button data-view="load">Belastning</button>
+        <button data-view="goals">Mål</button>
+        <button data-view="wishes">Ønskene</button>
+    </nav>
+</header>
+
+<main>
+    <section id="view-week" class="view">
+        <div class="week-head">
+            <button id="prev-week" class="ghost" aria-label="Forrige uke">‹</button>
+            <div>
+                <h1 id="week-title"></h1>
+                <p id="week-period" class="period"></p>
+            </div>
+            <button id="next-week" class="ghost" aria-label="Neste uke">›</button>
+        </div>
+        <div id="week-stats" class="stats"></div>
+        <div id="week-grid" class="week-grid"></div>
+        <p class="hint">Klikk på en dag for å føre en økt, planlegge fri eller krysse av for mat.</p>
+    </section>
+
+    <section id="view-log" class="view" hidden>
+        <h1>Før økt</h1>
+        <form id="log-form" class="card form">
+            <div class="row">
+                <label>Dato <input type="date" name="date" required></label>
+                <fieldset class="seg">
+                    <legend>Økt</legend>
+                    <label><input type="radio" name="slot" value="1" checked> Økt 1</label>
+                    <label><input type="radio" name="slot" value="2"> Økt 2</label>
+                </fieldset>
+                <fieldset class="seg">
+                    <legend>Type</legend>
+                    <label><input type="radio" name="type" value="Felt" checked> Felt</label>
+                    <label><input type="radio" name="type" value="Styrke"> Styrke</label>
+                    <label><input type="radio" name="type" value="Kamp"> Kamp</label>
+                </fieldset>
+            </div>
+            <label>Tema
+                <input name="theme" list="theme-list" placeholder="F.eks. 1 mot 1, innlegg, spill med føttene" required>
+                <datalist id="theme-list"></datalist>
+            </label>
+            <label>Hva gjorde vi, i grove trekk
+                <textarea name="content" rows="2" placeholder="Skriv kort, eller lim inn fra treneren"></textarea>
+            </label>
+            <div class="row">
+                <label>Varighet (min) <input type="number" name="minutes" min="5" max="240" value="75" required></label>
+                <label>Planlagt intensitet
+                    <select name="intensity">
+                        <option>Lav</option><option selected>Middels</option><option>Høy</option>
+                    </select>
+                </label>
+                <label>Opplevd belastning <output id="rpe-out">6</output>/10
+                    <input type="range" name="rpe" min="1" max="10" value="6">
+                </label>
+            </div>
+            <div class="row">
+                <div class="scale" data-name="feel"><span>Hvordan gikk det?</span></div>
+                <div class="scale" data-name="physical"><span>Fysisk form</span></div>
+                <div class="scale" data-name="mental"><span>Mental form</span></div>
+            </div>
+            <label>Utviklingsmål økten jobbet med
+                <select name="goal" id="goal-select"></select>
+            </label>
+            <label>Notat <input name="note" placeholder="Valgfritt"></label>
+            <div class="actions">
+                <button type="submit" class="primary">Lagre økt</button>
+                <span id="log-msg" class="msg"></span>
+            </div>
+        </form>
+
+        <h2>Dagen</h2>
+        <div class="card form" id="day-card">
+            <label class="toggle"><input type="checkbox" id="day-rest"> Planlagt restitusjonsdag / fri</label>
+            <div>
+                <span class="label">Kosthold</span>
+                <div id="food-checks" class="checks"></div>
+            </div>
+            <label>Notat om mat og søvn <input id="day-note" placeholder="Valgfritt"></label>
+        </div>
+    </section>
+
+    <section id="view-load" class="view" hidden>
+        <h1>Totalbelastning</h1>
+        <p class="lead">Belastning = minutter × opplevd belastning (1–10), summert per uke. Streken viser plan for perioden.</p>
+        <div class="card"><div id="load-chart"></div></div>
+        <div id="load-stats" class="stats"></div>
+        <h2>Periodisering</h2>
+        <div id="periods" class="periods"></div>
+    </section>
+
+    <section id="view-goals" class="view" hidden>
+        <h1>Utviklingsmål</h1>
+        <div id="goal-list" class="goals"></div>
+        <form id="goal-form" class="card form">
+            <h2>Nytt mål</h2>
+            <div class="row">
+                <label class="grow">Mål <input name="name" required placeholder="F.eks. Bedre fotarbeid på innlegg"></label>
+                <label>Sikt
+                    <select name="horizon"><option value="kort">Kort sikt (uker)</option><option value="lang">Lang sikt (sesong)</option></select>
+                </label>
+            </div>
+            <div class="actions"><button type="submit" class="primary">Legg til mål</button></div>
+        </form>
+    </section>
+
+    <section id="view-wishes" class="view" hidden>
+        <h1>Ønskene fra salen</h1>
+        <ul id="wish-list" class="wishes"></ul>
+    </section>
+</main>
+
+<footer>
+    <span>Demo uten database. Bare HTML, CSS og JavaScript. Keeperen er oppdiktet, og alt du fører lagres bare i denne nettleseren.</span>
+    <button id="reset" class="ghost small">Start på nytt med eksempeldata</button>
+</footer>
+
+<script src="js/model.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
