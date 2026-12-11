@@ -52,10 +52,12 @@
     // Ratio between this week and the average of the four weeks before it.
     function loadRatio(sessions, monday) {
         const current = weekLoad(sessions, monday);
-        let previous = 0;
-        for (let i = 1; i <= 4; i++) previous += weekLoad(sessions, addDays(monday, -7 * i));
-        const avg = previous / 4;
-        return avg === 0 ? null : current / avg;
+        const previous = [1, 2, 3, 4]
+            .map((i) => weekLoad(sessions, addDays(monday, -7 * i)))
+            .filter((v) => v > 0);
+        if (previous.length < 2) return null;
+        const avg = previous.reduce((a, b) => a + b, 0) / previous.length;
+        return current / avg;
     }
 
     function ratioLabel(ratio) {

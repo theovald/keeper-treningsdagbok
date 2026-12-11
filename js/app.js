@@ -181,7 +181,7 @@
     function fillGoalSelect() {
         const sel = document.getElementById("goal-select");
         sel.replaceChildren(el("option", { value: "" }, "Ingen"),
-            state.goals.map((g) => el("option", { value: g.id }, g.name)));
+            ...state.goals.map((g) => el("option", { value: g.id }, g.name)));
     }
 
     function loadDay() {
@@ -190,7 +190,7 @@
         document.getElementById("day-rest").checked = info.rest;
         document.getElementById("day-note").value = info.note || "";
         const checks = document.getElementById("food-checks");
-        checks.replaceChildren(M.FOOD_ITEMS.map((f) => {
+        checks.replaceChildren(...M.FOOD_ITEMS.map((f) => {
             const input = el("input", { type: "checkbox", value: f });
             input.checked = info.food.includes(f);
             input.addEventListener("change", () => {
@@ -293,7 +293,7 @@
         );
 
         let acc = 0;
-        document.getElementById("periods").replaceChildren(M.PERIODS.map((p) => {
+        document.getElementById("periods").replaceChildren(...M.PERIODS.map((p) => {
             const from = M.addDays(start, 7 * acc);
             acc += p.weeks;
             const to = M.addDays(start, 7 * acc - 1);
@@ -351,7 +351,7 @@
 
     // ---------- Wishes ----------
     function renderWishes() {
-        document.getElementById("wish-list").replaceChildren(WISHES.map(([wish, where]) =>
+        document.getElementById("wish-list").replaceChildren(...WISHES.map(([wish, where]) =>
             el("li", {}, el("span", { class: "check" }, "✓"),
                 el("div", {}, el("strong", {}, wish), el("span", { class: "muted" }, where)))));
     }
@@ -372,7 +372,7 @@
     function init() {
         document.getElementById("keeper-name").textContent = state.keeper;
         document.getElementById("theme-list").replaceChildren(
-            M.THEMES.map((t) => el("option", { value: t })));
+            ...M.THEMES.map((t) => el("option", { value: t })));
         buildScales();
         fillGoalSelect();
 
