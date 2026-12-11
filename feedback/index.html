@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Tilbakemelding på treningsdagboken</title>
+<link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+<header class="topbar">
+    <div class="brand"><strong>Treningsdagbok</strong></div>
+    <a class="site-url" href="https://theovald.github.io/keeper-treningsdagbok/">theovald.github.io/keeper-treningsdagbok</a>
+</header>
+<main class="narrow">
+    <h1>Tilbakemelding</h1>
+    <p class="lead">Hva savner du, hva bør endres, og hva fungerer? Du trenger ikke å skrive navn.</p>
+    <form id="feedback-form" class="card form">
+        <label>Din tilbakemelding
+            <textarea name="text" rows="7" maxlength="2000" required></textarea>
+        </label>
+        <div class="actions">
+            <button type="submit" class="primary">Send</button>
+            <span id="feedback-msg" class="msg" role="status"></span>
+        </div>
+    </form>
+    <p class="hint"><a href="../">Tilbake til dagboken</a></p>
+</main>
+<script src="feedback.js"></script>
+</body>
+</html>

@@ -208,3 +208,10 @@ button.small { font-size: 0.85rem; }
 .comment-input input { flex: 1; font: inherit; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; }
 .form label.rpe { display: block; }
 .form label.rpe input { display: block; width: 100%; margin-top: 10px; }
+
+.site-url {
+    margin-left: auto; color: var(--accent); font-weight: 700; text-decoration: none;
+    font-size: 1.05rem; letter-spacing: 0.01em;
+}
+.site-url + .role { margin-left: 0; }
+.narrow { max-width: 760px; }
